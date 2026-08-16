@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GigTrust | Professional Verified Passport</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-page: #f0fdf4; 
+            --bg-card: #ffffff;
+            --text-main: #064e3b;
+            --text-muted: #64748b;
+            --accent: #059669;
+            --accent-light: #d1fae5;
+            --border: #cbd5e1;
+            --nav-bg: #ffffff;
+        }
+
+        .dark-mode {
+            --bg-page: #0f172a; 
+            --bg-card: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --accent: #10b981;
+            --accent-light: #064e3b;
+            --border: #334155;
+            --nav-bg: #1e293b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; transition: background 0.3s, color 0.3s; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-page); color: var(--text-main); }
+
+        /* --- HEADER & LOGO --- */
+        header {
+            background: var(--nav-bg); padding: 0.8rem 2%; border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000;
+        }
+        .logo-area { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .logo-circle {
+            width: 45px; height: 45px; border-radius: 50%; border: 3px solid var(--accent);
+            display: flex; align-items: center; justify-content: center; position: relative;
+        }
+        .logo-circle i { color: var(--accent); font-size: 1.2rem; }
+        .logo-text { font-weight: 800; font-size: 1.4rem; letter-spacing: -1px; }
+
+        .nav-right { display: flex; align-items: center; gap: 15px; }
+        .mode-toggle { font-size: 1.4rem; cursor: pointer; color: var(--accent); }
+        .lang-btn { background: var(--accent); color: white; border: none; padding: 6px 15px; border-radius: 50px; font-weight: 700; cursor: pointer; font-size: 0.8rem; }
+
+        /* --- LAYOUTS --- */
+        .view { display: none; padding: 2rem 5%; animation: fadeIn 0.3s ease; }
+        .view.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .dashboard-grid { display: grid; grid-template-columns: 280px 1fr; gap: 2rem; }
+        .sidebar { background: var(--bg-card); border: 1px solid var(--border); padding: 1.5rem; border-radius: 20px; height: fit-content; position: sticky; top: 100px; }
+        
+        .tab-link { 
+            width: 100%; text-align: left; padding: 12px; margin-bottom: 8px; border: none; 
+            background: transparent; color: var(--text-muted); cursor: pointer; font-weight: 600; 
+            display: flex; gap: 12px; border-radius: 10px;
+        }
+        .tab-link.active { background: var(--accent-light); color: var(--accent); }
+
+        /* --- COMPONENTS --- */
+        .card { background: var(--bg-card); border: 1px solid var(--border); padding: 1.5rem; border-radius: 20px; margin-bottom: 1.5rem; }
+        .filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 1.5rem; }
+        select, input, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); font-family: inherit; }
+        
+        .btn-green { background: var(--accent); color: white; border: none; padding: 10px 20px; border-radius: 50px; font-weight: 700; cursor: pointer; }
+        .btn-reset { background: transparent; border: 1px solid var(--border); color: var(--text-muted); padding: 10px 20px; border-radius: 50px; cursor: pointer; }
+
+        .item-row { 
+            background: var(--bg-card); border: 1px solid var(--border); padding: 1.2rem; border-radius: 15px; 
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;
+        }
+        .tag { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; background: var(--accent-light); color: var(--accent); margin-right: 5px; }
+
+        .rating-summary { display: flex; align-items: center; gap: 20px; background: var(--accent-light); padding: 1.5rem; border-radius: 15px; margin: 1rem 0; }
+        .big-star { font-size: 3rem; font-weight: 900; color: #f59e0b; }
+
+        /* --- MODALS --- */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 2000; align-items: center; justify-content: center; padding: 20px; }
+        .modal.active { display: flex; }
+        .modal-content { background: var(--bg-card); border-radius: 20px; padding: 2.5rem; width: 100%; max-width: 500px; text-align: center; border: 1px solid var(--border); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area" onclick="showView('landing')">
+            <div class="logo-circle">
+                <i class="fa-solid fa-handshake"></i>
+                <i class="fa-solid fa-briefcase" style="position: absolute; top: -10px; font-size: 0.7rem;"></i>
+            </div>
+            <div class="logo-text">GigTrust</div>
+        </div>
+
+        <div class="nav-right">
+            <button class="lang-btn" id="lang-btn" onclick="toggleLanguage()">Hindi / हिंदी</button>
+            <div id="verify-pill" onclick="toggleModal('modal-verify')" style="background: var(--accent-light); padding: 5px 15px; border-radius: 50px; font-size: 0.8rem; font-weight: 800; cursor: pointer; border: 1px solid var(--accent);">
+                <i class="fa-solid fa-shield-check"></i> <span data-key="navVerify">Verification Active</span>
+            </div>
+            <i class="fa-solid fa-moon mode-toggle" onclick="toggleDarkMode()"></i>
+            <button class="btn-green" style="padding: 5px 15px;" onclick="showView('landing')"><i class="fa-solid fa-house"></i></button>
+        </div>
+    </header>
+
+    <!-- LANDING VIEW -->
+    <section id="view-landing" class="view active">
+        <div style="text-align: center; padding: 5rem 0;">
+            <h1 style="font-size: 4rem; letter-spacing: -2px;" data-key="heroTitle">Your reputation, verified.</h1>
+            <p style="color: var(--text-muted); margin: 1rem 0 3rem;" data-key="heroSub">No resumes. Your immutable ratings and years of experience are your new identity.</p>
+            <div style="display: flex; justify-content: center; gap: 20px;">
+                <button class="btn-green" style="padding: 1.5rem 3rem; font-size: 1.2rem;" onclick="enterApp('worker')" data-key="btnLooking">I'm Looking for Work</button>
+                <button class="btn-reset" style="padding: 1.5rem 3rem; font-size: 1.2rem; border-color: var(--accent);" onclick="enterApp('employer')" data-key="btnHiring">I'm Hiring Talent</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- MAIN DASHBOARD -->
+    <section id="view-dashboard" class="view">
+        <div class="dashboard-grid">
+            <aside class="sidebar">
+                <div style="text-align: center; margin-bottom: 2rem;">
+                    <img id="sidebar-img" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150" style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid var(--accent);">
+                    <h3 id="sidebar-name">Priya Verma</h3>
+                    <p id="sidebar-status" style="font-size: 0.75rem; color: var(--accent); font-weight: 700;" data-key="userVerify">Verified Status Active</p>
+                </div>
+
+                <!-- NAVIGATION TOGGLED BY MODE -->
+                <div id="worker-nav">
+                    <button class="tab-link active" onclick="switchTab('passport', this)"><i class="fa-solid fa-id-card"></i> <span data-key="tabPassport">Work Passport</span></button>
+                    <button class="tab-link" onclick="switchTab('market', this)"><i class="fa-solid fa-store"></i> <span data-key="tabMarket">Job Market</span></button>
+                </div>
+
+                <div id="employer-nav" style="display: none;">
+                    <button class="tab-link active" onclick="switchTab('search-talent', this)"><i class="fa-solid fa-magnifying-glass"></i> <span data-key="tabSearch">Search Talent</span></button>
+                    <button class="tab-link" onclick="switchTab('post-vacancy', this)"><i class="fa-solid fa-plus-circle"></i> <span data-key="tabPost">Post Vacancy</span></button>
+                </div>
+
+                <button class="tab-link" onclick="switchTab('network', this)"><i class="fa-solid fa-users"></i> <span data-key="tabNetwork">Networking</span></button>
+                <button class="tab-link" onclick="switchTab('letters', this)"><i class="fa-solid fa-envelope-open-text"></i> <span data-key="tabLetters">Offers</span></button>
+            </aside>
+
+            <main>
+                <!-- WORKER: PASSPORT -->
+                <div id="tab-passport" class="tab-pane">
+                    <div class="card">
+                        <h2 data-key="passTitle">Verified Work Passport</h2>
+                        <div class="rating-summary">
+                            <div class="big-star">4.85</div>
+                            <div>
+                                <div style="color: #f59e0b;">★★★★★</div>
+                                <p style="font-size: 0.8rem;" data-key="passAggregate">Immutable Overall Aggregate Rating</p>
+                            </div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                            <div class="card" style="margin: 0; padding: 1rem;">
+                                <h4 data-key="passExp">Work Experience</h4>
+                                <p style="font-size: 1.5rem; font-weight: 800; color: var(--accent);">4.5 Years</p>
+                            </div>
+                            <div class="card" style="margin: 0; padding: 1rem;">
+                                <h4>Security</h4>
+                                <p style="font-size: 0.9rem; color: var(--accent);">Anti-Catfish Shield ✅</p>
+                            </div>
+                        </div>
+                        <h3 style="margin-top: 1rem;" data-key="passHistory">Individual Company Ratings</h3>
+                        <div id="rating-history"></div>
+                    </div>
+                </div>
+
+                <!-- WORKER: MARKETPLACE -->
+                <div id="tab-market" class="tab-pane" style="display:none;">
+                    <div class="card">
+                        <h2 data-key="marketTitle">Job Marketplace</h2>
+                        <div class="filter-grid">
+                            <select id="f-time" onchange="runJobFilter()"><option value="all">Any Timing</option><option>Morning</option><option>Evening</option><option>Night</option><option>Late Night</option></select>
+                            <select id="f-dur" onchange="runJobFilter()"><option value="all">Any Duration</option><option>Long Term</option><option>Short Term</option></select>
+                            <button class="btn-reset" onclick="resetJobFilters()" data-key="btnReset">Reset Filter</button>
+                        </div>
+                        <div id="job-list"></div>
+                    </div>
+                </div>
+
+                <!-- EMPLOYER: SEARCH TALENT -->
+                <div id="tab-search-talent" class="tab-pane" style="display:none;">
+                    <div class="card">
+                        <h2 data-key="tabSearchTitle">Find Verified Talent</h2>
+                        <div class="filter-grid">
+                            <select id="ft-role" onchange="runTalentFilter()"><option value="all">Any Specialty</option><option>Tutor</option><option>Driver</option><option>Chef</option></select>
+                            <select id="ft-exp" onchange="runTalentFilter()"><option value="0">Min Exp (Any)</option><option value="3">3+ Years</option><option value="5">5+ Years</option></select>
+                            <button class="btn-reset" onclick="resetTalentFilters()" data-key="btnReset">Reset Filter</button>
+                        </div>
+                        <div id="talent-list"></div>
+                    </div>
+                </div>
+
+                <!-- EMPLOYER: POST VACANCY (RESTORED) -->
+                <div id="tab-post-vacancy" class="tab-pane" style="display:none;">
+                    <div class="card">
+                        <h2 data-key="tabPost">Post a New Vacancy</h2>
+                        <div style="margin-top: 1.5rem;">
+                            <div style="margin-bottom: 1rem;"><label>Job Title</label><input type="text" placeholder="e.g. Late Night Delivery Captain"></div>
+                            <div class="filter-grid" style="margin: 1rem 0;">
+                                <select><option>Select Shift</option><option>Morning</option><option>Evening</option><option>Night</option><option>Late Night</option></select>
+                                <select><option>Select Duration</option><option>Short Term (1-3 Mo)</option><option>Long Term</option></select>
+                            </div>
+                            <textarea placeholder="Wage Expectations and Specific Requirements..." style="height: 100px;"></textarea>
+                            <button class="btn-green" style="width: 100%; margin-top: 1.5rem;" onclick="alert('Vacancy Published to Verified Network!')">Publish Vacancy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SHARED: NETWORKING -->
+                <div id="tab-network" class="tab-pane" style="display:none;">
+                    <div class="card"><h2 data-key="tabNetwork">Connections & Referrals</h2><div id="network-list"></div></div>
+                </div>
+
+                <!-- SHARED: OFFERS -->
+                <div id="tab-letters" class="tab-pane" style="display:none;">
+                    <div class="card"><h2 data-key="tabLetters">Official Letters</h2><div id="offer-list"></div></div>
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <!-- MODAL: VERIFICATION -->
+    <div id="modal-verify" class="modal">
+        <div class="modal-content">
+            <h2>Identity Trust Center</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">Solve catfishing. Verify your Aadhaar vs Live Selfie.</p>
+            <div style="border: 2px dashed var(--border); padding: 2rem; border-radius: 15px; margin-bottom: 1rem;">
+                <i class="fa-solid fa-id-card" style="font-size: 3rem; color: var(--accent);"></i>
+                <p style="margin-top: 10px; font-weight: 700;">Aadhaar_Priya_V.pdf (Verified)</p>
+            </div>
+            <button class="btn-green" style="width: 100%;" onclick="toggleModal('modal-verify')">Update Face Match</button>
+            <button class="btn-reset" style="width: 100%; margin-top: 10px; border: none;" onclick="toggleModal('modal-verify')">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const translations = {
+            en: {
+                navVerify: "Verification Active", heroTitle: "Your reputation, verified.", heroSub: "No resumes. Your immutable ratings and years of experience are your new identity.",
+                btnLooking: "I'm Looking for Work", btnHiring: "I'm Hiring Talent", tabPassport: "Work Passport", tabMarket: "Job Market",
+                tabNetwork: "Networking", tabLetters: "Offers", tabSearch: "Search Talent", tabPost: "Post Vacancy", userVerify: "Verified Status Active",
+                passTitle: "Verified Work Passport", passAggregate: "Immutable Overall Aggregate Rating", passExp: "Work Experience",
+                passHistory: "Individual Company Ratings", marketTitle: "Job Marketplace", tabSearchTitle: "Find Verified Talent", btnReset: "Reset Filter"
+            },
+            hi: {
+                navVerify: "सत्यापन सक्रिय", heroTitle: "आपकी प्रतिष्ठा, सत्यापित।", heroSub: "कोई बायोडाटा नहीं। आपकी रेटिंग और वर्षों का अनुभव आपकी नई पहचान है।",
+                btnLooking: "मुझे काम चाहिए", btnHiring: "मुझे कर्मचारी चाहिए", tabPassport: "वर्क पासपोर्ट", tabMarket: "जॉब मार्केट",
+                tabNetwork: "नेटवर्किंग", tabLetters: "ऑफर लेटर", tabSearch: "टैलेंट खोजें", tabPost: "वैकेंसी डालें", userVerify: "सत्यापन स्थिति सक्रिय",
+                passTitle: "सत्यापित वर्क पासपोर्ट", passAggregate: "अपरिवर्तनीय कुल रेटिंग", passExp: "कार्य अनुभव",
+                passHistory: "कंपनी वार रेटिंग", marketTitle: "जॉब मार्केटप्लेस", tabSearchTitle: "सत्यापित टैलेंट खोजें", btnReset: "फिल्टर हटाएं"
+            }
+        };
+
+        let currentLang = 'en';
+        let appMode = 'worker';
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'hi' : 'en';
+            document.getElementById('lang-btn').innerText = currentLang === 'en' ? 'Hindi / हिंदी' : 'English / अंग्रेज़ी';
+            document.querySelectorAll('[data-key]').forEach(el => { el.innerText = translations[currentLang][el.getAttribute('data-key')]; });
+        }
+
+        function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+        function toggleModal(id) { document.getElementById(id).classList.toggle('active'); }
+
+        function enterApp(mode) {
+            appMode = mode;
+            document.getElementById('worker-nav').style.display = mode === 'worker' ? 'block' : 'none';
+            document.getElementById('employer-nav').style.display = mode === 'employer' ? 'block' : 'none';
+            if(mode === 'employer') {
+                document.getElementById('sidebar-name').innerText = "Acme HR Manager";
+                document.getElementById('sidebar-img').src = "https://cdn-icons-png.flaticon.com/512/2202/2202112.png";
+                switchTab('search-talent', document.querySelector('#employer-nav .tab-link'));
+            } else {
+                document.getElementById('sidebar-name').innerText = "Priya Verma";
+                document.getElementById('sidebar-img').src = "https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150";
+                switchTab('passport', document.querySelector('#worker-nav .tab-link'));
+            }
+            showView('dashboard');
+        }
+
+        function showView(id) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-' + id).classList.add('active');
+        }
+
+        function switchTab(id, el) {
+            document.querySelectorAll('.tab-pane').forEach(p => p.style.display = 'none');
+            document.querySelectorAll('.tab-link').forEach(l => l.classList.remove('active'));
+            document.getElementById('tab-' + id).style.display = 'block';
+            el.classList.add('active');
+            if(id === 'market') runJobFilter();
+            if(id === 'search-talent') runTalentFilter();
+            if(id === 'network') renderNetwork();
+            if(id === 'letters') renderOffers();
+        }
+
+        const jobDb = [
+            { id: 1, role: "Tutor", co: "EduConnect", time: "Morning", dur: "Short Term", pay: "₹700/hr" },
+            { id: 2, role: "Driver", co: "Uber Fleet", time: "Late Night", dur: "Long Term", pay: "₹25k/mo" }
+        ];
+
+        function runJobFilter() {
+            const time = document.getElementById('f-time').value;
+            const dur = document.getElementById('f-dur').value;
+            const filtered = jobDb.filter(j => (time === 'all' || j.time === time) && (dur === 'all' || j.dur === dur));
+            document.getElementById('job-list').innerHTML = filtered.map(j => `<div class="item-row"><div><span class="tag">${j.time}</span> <span class="tag" style="background:#e0f2fe; color:#0369a1;">${j.dur}</span><h4>${j.role} @ ${j.co}</h4><p>${j.pay}</p></div><button class="btn-green">Apply Now</button></div>`).join('');
+        }
+
+        const talentDb = [
+            { name: "Rahul S.", role: "Driver", exp: 6, rating: 4.8, img: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100" },
+            { name: "Ananya R.", role: "Tutor", exp: 3, rating: 4.9, img: "https://images.unsplash.com/photo-1580489944761-15a19d654956?w=100" }
+        ];
+
+        function runTalentFilter() {
+            const role = document.getElementById('ft-role').value;
+            const exp = parseFloat(document.getElementById('ft-exp').value);
+            const filtered = talentDb.filter(t => (role === 'all' || t.role === role) && t.exp >= exp);
+            document.getElementById('talent-list').innerHTML = filtered.map(t => `<div class="item-row"><div style="display:flex; align-items:center; gap:15px;"><img src="${t.img}" style="width:50px; height:50px; border-radius:50%;"><div><h4>${t.name}</h4><p>${t.role} • ${t.exp} Yrs Exp</p></div></div><div style="text-align:right;"><div style="font-weight:800; color:#f59e0b;">${t.rating} ★</div><button class="btn-green" style="padding:5px 12px; font-size:0.75rem; margin-top:5px;">Send Offer</button></div></div>`).join('');
+        }
+
+        function renderNetwork() {
+            document.getElementById('network-list').innerHTML = `<div class="item-row"><div><h4>Rahul Singh</h4><p>Uber Fleet • 12 Mutuals</p></div><button class="btn-reset" style="padding:5px 12px; font-size:0.75rem;">Request Referral</button></div>`;
+        }
+
+        function renderOffers() {
+            document.getElementById('offer-list').innerHTML = `<div class="item-row" style="border-left: 5px solid var(--accent);"><div><span class="tag">New Offer</span><h4>EduConnect - Senior Tutor</h4><p>Pending Acceptance</p></div><button class="btn-green">View Letter</button></div>`;
+        }
+
+        function resetJobFilters() { document.getElementById('f-time').value = 'all'; document.getElementById('f-dur').value = 'all'; runJobFilter(); }
+        function resetTalentFilters() { document.getElementById('ft-role').value = 'all'; document.getElementById('ft-exp').value = '0'; runTalentFilter(); }
+
+        document.getElementById('rating-history').innerHTML = [
+            { co: "UrbanCompany", score: 4.9, yrs: 2.0 }, { co: "Zomato Logistics", score: 4.8, yrs: 1.5 }
+        ].map(r => `<div style="padding:10px; border:1px solid var(--border); border-radius:10px; margin-bottom:10px; display:flex; justify-content:space-between;"><b>${r.co}</b> <span>${r.score} ★ (${r.yrs} Yrs)</span></div>`).join('');
+    </script>
+</body>
+</html>
